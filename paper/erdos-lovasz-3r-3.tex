@@ -1,0 +1,413 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,mathtools,enumitem,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Col}{\operatorname{Col}}
+\newcommand{\E}{E}
+
+\title{The Erd\H{o}s--Lov\'asz cover number problem:\\ $g(r)\ge 3r-3$ for every $r$}
+\author{Claire Klinger}
+% TODO: affiliation / address / email
+\date{\today}
+
+
+\begin{document}
+\begin{abstract}
+Let $g(r)$ be the minimum number of edges in an $r$-uniform intersecting hypergraph with cover number $r$.
+Erd\H{o}s and Lov\'asz proved $g(r)\ge \tfrac{8}{3}r-3$, and Sivashankar recently proved $g(r)\ge 3r-4$ for every $r$,
+together with the asymptotic bound $g(r)\ge \bigl(\tfrac{41-\sqrt{19}}{12}-o(1)\bigr)r$.
+Sivashankar's bound for every $r$ rests on the residual estimate $4\tau(J)\le q+r+4$ for $r$-uniform intersecting
+hypergraphs $J$ with $q$ edges and maximum degree at most $3$. He asked whether the constant $4$ can be replaced by $3$, which
+would be best possible. We show that it can. Consequently $g(r)\ge 3r-3$ for every $r$, which is the best explicit lower bound
+for every fixed $r$ and gives $g(6)\ge 15$ and $g(7)\ge 18$. We also give explicit constructions showing $g(6)\le 17$
+and $g(7)\le 23$. All results have been verified in the Lean~4 proof assistant.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A hypergraph is \emph{intersecting} if any two of its edges meet. Its \emph{cover number} $\tau$ is the least size of a set
+of vertices meeting every edge. An $r$-uniform intersecting hypergraph $H$ satisfies $\tau(H)\le r$, since any edge is a cover.
+Erd\H{o}s and Lov\'asz~\cite{EL75} asked for the minimum number $g(r)$ of edges in an $r$-uniform intersecting hypergraph with
+$\tau(H)=r$. They proved $g(r)\ge \tfrac83 r-3$ and asked whether $g(r)=O(r)$. Kahn~\cite{Kahn94} answered this affirmatively.
+The problem is Erd\H{o}s Problem~\#21 in Bloom's collection~\cite{Bloom}. Erd\H{o}s~\cite{Erd81} remarked that he and Lov\'asz
+could not even decide whether $g(r)<3r$, and it has been speculated that $g(r)=3r+O(1)$~\cite{Kahn94}.
+
+For small $r$, $g(3)=6$ and $g(4)=9$ (Tripathi~\cite{Tri14}) and $g(5)=13$ (Bar\'at~\cite{Bar21}).
+Sivashankar~\cite{Siv26} recently improved the lower bound for the first time in five decades:
+\begin{equation}\label{eq:siv}
+g(r)\ge 3r-4 \ \text{ for every } r, \qquad
+g(r)\ge \Bigl(\tfrac{41-\sqrt{19}}{12}-o(1)\Bigr)r\approx 3.053\,r .
+\end{equation}
+The first bound follows from a \emph{peeling reduction} together with the residual estimate
+\begin{equation}\label{eq:res4}
+4\tau(J)\le q+r+4
+\end{equation}
+for every $r$-uniform intersecting hypergraph $J$ with $q$ edges and maximum degree $\Delta(J)\le 3$.
+Sivashankar observed that the constant $4$ in~\eqref{eq:res4} cannot be replaced by anything smaller than $3$, and asked
+whether $3$ suffices~\cite[end of \S3]{Siv26}. Our main result answers this question.
+
+\begin{theorem}\label{thm:main}
+Let $J$ be an $r$-uniform intersecting hypergraph with $q$ edges and $\Delta(J)\le 3$. Then
+\[ 4\tau(J)\le q+r+3. \]
+\end{theorem}
+
+\begin{corollary}\label{cor:3r}
+$g(r)\ge 3r-3$ for every $r\ge 1$. In particular $g(6)\ge 15$ and $g(7)\ge 18$.
+\end{corollary}
+
+The constant in Theorem~\ref{thm:main} is best possible (Remark~\ref{rem:sharp}), so Corollary~\ref{cor:3r} is the limit of
+this method. It is tight for $r=3,4$. Corollary~\ref{cor:3r} does not improve the asymptotic constant in~\eqref{eq:siv}.
+However, the $o(1)$ there comes from Kahn's list-colouring theorem~\cite{Kahn96} and is not explicit, so $3r-3$ is the best
+lower bound we know of that has been proved for any specific value of $r$.
+
+On the constructive side we show:
+
+\begin{theorem}\label{thm:upper}
+$g(6)\le 17$ and $g(7)\le 23$.
+\end{theorem}
+
+Table~\ref{tab:values} summarises the known values.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$r$ & 3 & 4 & 5 & 6 & 7\\
+\midrule
+previously & 6 & 9 & 13 & $14\le g\le 18$ & $17\le g$ \\
+now & 6 & 9 & 13 & $\mathbf{15}\le g\le \mathbf{17}$ & $\mathbf{18}\le g\le \mathbf{23}$\\
+\bottomrule
+\end{tabular}
+\caption{Known values of $g(r)$ for small $r$. The previous lower bounds for $r=6,7$ are from~\eqref{eq:siv}. The previous
+upper bound for $r=6$ comes from lines of $\mathrm{PG}(2,5)$~\cite{Bar21}. We are not aware of an explicit upper bound for
+$g(7)$ in the literature; note that there is no projective plane of order $6$.}
+\label{tab:values}
+\end{table}
+
+\subsection*{Formal verification}
+Theorem~\ref{thm:main}, Corollary~\ref{cor:3r} and Theorem~\ref{thm:upper} have been formalised in Lean~4 with Mathlib,
+against the definition of $f(n)=g(n)$ in the \texttt{formal-conjectures} repository~\cite{FC}. The formal statements are
+\texttt{f\_ge' (r) : 3 * r - 3 <= f r}, \texttt{f 6 <= 17} and \texttt{f 7 <= 23}. The proofs use only the standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and no \texttt{native\_decide}.
+As a by-product, the repository's statement \texttt{erdos\_21.variants.lower}, the Erd\H{o}s--Lov\'asz bound
+$\tfrac83 n-3\le f(n)$, now has a formal proof. See Section~\ref{sec:verification}.
+
+\section{The reduction}
+
+We recall Sivashankar's reduction~\cite[\S2]{Siv26} for completeness. All hypergraphs may be assumed simple.
+
+Let $H$ be $r$-uniform and intersecting with $\tau(H)=r$ and $m$ edges. Repeatedly pick a vertex of current degree at least
+$4$ and delete all current edges through it, until the remaining hypergraph $J$ has $\Delta(J)\le 3$. If $k$ vertices were
+picked and $J$ has $q$ edges, then $m-q\ge 4k$. Moreover, the picked vertices together with a cover of $J$ cover $H$, so
+$r\le k+\tau(J)$. Hence
+\begin{equation}\label{eq:peel}
+m\ \ge\ q+4\bigl(r-\tau(J)\bigr).
+\end{equation}
+$J$ is $r$-uniform and intersecting (or empty), with $\Delta(J)\le 3$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:3r} from Theorem~\ref{thm:main}]
+If $J$ is empty then $\tau(J)=q=0$ and~\eqref{eq:peel} gives $m\ge 4r$. Otherwise Theorem~\ref{thm:main} and~\eqref{eq:peel}
+give $m\ge q+4r-(q+r+3)=3r-3$.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~1]{Siv26}}]\label{lem:q}
+If $J$ is $r$-uniform and intersecting with $q$ edges and $\Delta(J)\le 3$, then $q\le 2r+1$.
+\end{lemma}
+\begin{proof}
+Fix an edge $E$. Every other edge meets $E$, so $q-1\le\sum_{v\in E}(d(v)-1)\le 2r$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\subsection{Setup}
+We follow~\cite[\S3]{Siv26}. Let $J$ be as in Theorem~\ref{thm:main}, and regard the edges of $J$ as \emph{points}.
+For a vertex $v$ of $J$, let $B_v$ be the set of edges containing $v$. Then $|B_v|\le 3$.
+Let $T$ be the $3$-uniform hypergraph on the point set whose edges are the blocks $B_v$ of size~$3$.
+Fix a maximum matching $M=\{M_1,\dots,M_t\}$ in $T$. Put $C=M_1\cup\dots\cup M_t$, $U=\E(J)\setminus C$ and $u=|U|$, so
+$q=3t+u$. By maximality, no edge of $T$ lies inside $U$. Define the integer
+\[ \alpha:=r-u-t+2 . \]
+
+\begin{enumerate}[label=(\alph*)]
+\item\label{f:a} $\tau(J)\le t+\lceil u/2\rceil$. Take, for each $i$, a vertex $w_i$ with $B_{w_i}=M_i$; then pair up the
+points of $U$ and pick a common vertex of each pair, together with any vertex of a leftover point.
+\item\label{f:b} $t\le u-3+2\alpha$. This is Lemma~\ref{lem:q} rewritten using $q=3t+u$ and $r=u+t-2+\alpha$.
+\item\label{f:c} \emph{Witnesses.} For each pair $\{x,y\}\subseteq U$ fix a vertex $v_{xy}\in x\cap y$ (a \emph{witness}).
+Then $B_{v_{xy}}$ is either $\{x,y\}$ or $\{x,y,z\}$ with $z\in C$, since a third point in $U$ would give an edge of $T$
+inside $U$. Distinct pairs have distinct witnesses: if two disjoint pairs shared a witness it would have degree $\ge 4$, and
+if two overlapping pairs did, its block would be a triple inside $U$. When $B_{v_{xy}}=\{x,y,z\}$ we say that the pair $xy$
+has \emph{colour} $z$.
+\item\label{f:d} For each $i$, let $F_i$ be the graph on $U$ whose edges are the pairs whose colour lies in $M_i$, each edge
+coloured by its colour. Each pair has at most one colour, so $F_i$ is a simple graph whose edges are coloured with the
+three points of $M_i$. \emph{No two vertex-disjoint edges of $F_i$ have different colours}: if $xy$ had colour $z$ and
+$x'y'$ had colour $z'\neq z$ with $\{x,y\}\cap\{x',y'\}=\emptyset$, then $\{x,y,z\}$ and $\{x',y',z'\}$ would be disjoint
+edges of $T$, also disjoint from every $M_j$ with $j\ne i$. Replacing $M_i$ by them would enlarge $M$.
+\end{enumerate}
+
+By~\ref{f:a}, $4\tau(J)\le 4t+4\lceil u/2\rceil$, while $q+r+3=4t+2u+1+\alpha$. Hence Theorem~\ref{thm:main} follows
+once we show
+\begin{equation}\label{eq:goal}
+\alpha\ge 0,\qquad\text{and}\qquad \alpha\ge 1\ \text{ if $u$ is odd.}
+\end{equation}
+If $u=0$, then $4\tau(J)\le 4t$ and $q=3t\le 2r+1$ by Lemma~\ref{lem:q}, so $4t\le 3t+r+1\le q+r+3$. From now on, $u\ge 1$.
+
+(Sivashankar proves $\alpha\ge 0$, which yields~\eqref{eq:res4}. The new content is the case of odd $u$.)
+
+\subsection{A bound on the colours seen by each point}
+For $x\in U$ let $\Col(x)\subseteq C$ be the set of colours of the pairs $xy$ with $y\in U\setminus\{x\}$.
+
+\begin{lemma}\label{lem:P}
+For every $x\in U$,\quad $|\Col(x)|\ \ge\ 3t-2(r-u+1)\ =\ t+2-2\alpha$.
+\end{lemma}
+\begin{proof}
+The witnesses $v_{xy}$ ($y\ne x$) are $u-1$ distinct vertices of the edge $x$. No other witness lies in $x$: if
+$v_{yz}\in x$ with $x\notin\{y,z\}$, then $B_{v_{yz}}\supseteq\{x,y,z\}$, a triple of $T$ inside $U$. So $x$ has exactly
+$r-u+1$ vertices that are not witnesses.
+Each of the $3t$ points $z\in C$ meets $x$. If $z$ meets $x$ in a witness $v_{xy}$, then $B_{v_{xy}}=\{x,y,z\}$ and
+$z\in\Col(x)$. Otherwise $z$ meets $x$ in a non-witness vertex $w$. Since $x\in B_w\setminus C$, each such $w$ accounts for at
+most two points of $C$. Hence $3t\le |\Col(x)|+2(r-u+1)$.
+\end{proof}
+
+For each $i$ put $S_i:=\sum_{x\in U}|\Col(x)\cap M_i|$. Equivalently, $S_i$ is the sum over the three colours of $F_i$ of the
+number of vertices incident with an edge of that colour. Since the $M_i$ partition $C$,
+\begin{equation}\label{eq:sum}
+\sum_{x\in U}|\Col(x)|=\sum_{i=1}^t S_i .
+\end{equation}
+
+\subsection{The structure of a single $F_i$}
+
+\begin{lemma}\label{lem:struct}
+For each $i$, at least one of the following holds.
+\begin{enumerate}[label=\textup{(S\arabic*)}]
+\item\label{S1} $S_i\le u+2$.
+\item\label{S2} All edges of $F_i$ lie inside a set $Q_i\subseteq U$ with $|Q_i|=4$. Then $S_i\le 12$, and
+$\Col(x)\cap M_i=\emptyset$ for $x\notin Q_i$.
+\item\label{S3} $S_i\le 9$.
+\item\label{S4} $S_i\le u+4$, and some $c\in U$ has $|\Col(c)|\le 4$.
+\end{enumerate}
+In particular $S_i\le \max(12,u+4)$.
+\end{lemma}
+
+\begin{proof}
+Call the colours $1,2,3$, and let $V_j$ be the set of vertices incident with an edge of colour $j$, so
+$S_i=|V_1|+|V_2|+|V_3|$. By~\ref{f:d}, any two edges of different colours meet.
+
+\emph{Case 1: some colour class, say colour $1$, contains two disjoint edges $e,f$.} Every edge of colour $2$ or $3$ meets
+both $e$ and $f$, so it is one of the four edges of the $4$-cycle between $e$ and $f$.
+\begin{itemize}
+\item If the edges of colours $2$ and $3$ include two disjoint edges $g,h$, then $g,h$ have the same colour and
+$g\cup h=e\cup f$. Every colour-$1$ edge meets both $g$ and $h$, so it also lies inside $e\cup f$. Thus~\ref{S2} holds with
+$Q_i=e\cup f$.
+\item If colours $2$ and $3$ have at most one edge between them, then $S_i\le |V_1|+2\le u+2$, which is~\ref{S1}.
+\item Otherwise colours $2,3$ have at least two edges, and these pairwise intersect. A $4$-cycle contains no triangle, so
+there are exactly two such edges $cf_1,cf_2$ with a common end $c$; by symmetry $c\in e$ and $f=f_1f_2$. Then
+$|V_2|+|V_3|\le 4$. Every colour-$1$ edge meets both $cf_1$ and $cf_2$, so it is $f$ or contains $c$. Hence
+$V_1\subseteq\{c,f_1,f_2\}\cup N_1(c)$, where $N_1(c)$ is the set of colour-$1$ neighbours of $c$, and $S_i\le |V_1|+4$.
+If $|V_1|\le u-2$, then~\ref{S1} holds. Otherwise $|V_1|\ge u-1$, so $|N_1(c)|\ge u-4$: at least $u-4$ of the $u-1$ pairs at
+$c$ have colour~$1$. The other pairs at $c$ contribute at most $3$ colours, so $|\Col(c)|\le 4$, and $S_i\le u+4$. This
+is~\ref{S4}.
+\end{itemize}
+
+\emph{Case 2: every colour class is pairwise intersecting.} Then every class is a star or lies inside a triangle.
+\begin{itemize}
+\item If some class is a star with at least three leaves and centre $c$, then every edge of another colour meets three
+edges through $c$ and so contains $c$. Hence every edge of $F_i$ contains $c$. Since $F_i$ is simple, the classes are
+stars at $c$ with at most $u-1$ leaves in total, so $S_i\le (u-1)+3=u+2$. This is~\ref{S1}.
+\item Otherwise every class spans at most $3$ vertices, so $S_i\le 9$. This is~\ref{S3}.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Proof of \eqref{eq:goal}}
+
+\begin{lemma}\label{lem:alpha0}
+$\alpha\ge 0$.
+\end{lemma}
+\begin{proof}
+Suppose $\alpha\le -1$. By Lemma~\ref{lem:P}, $|\Col(x)|\ge t+4$ for every $x\in U$, and by~\ref{f:b}, $t\le u-5$.
+By~\eqref{eq:sum} and Lemma~\ref{lem:struct}, $u(t+4)\le t\max(12,u+4)$.
+If $u\ge 8$, this reads $u(t+4)\le t(u+4)$, i.e.\ $u\le t$, a contradiction. If $u\le 7$, then $t\le 2$ and
+$u(t+4)\le 12t$. For $t=0$ this is false since $u\ge1$. For $t=1$ it gives $u\le 2$, and for $t=2$ it gives $u\le 4$; both
+contradict $t\le u-5$.
+\end{proof}
+
+\begin{lemma}\label{lem:proper}
+Let $u\in\{5,7\}$, and let $F$ be a simple graph on $u$ vertices whose edges are properly coloured with $3$ colours, such
+that no two disjoint edges have different colours. Then $F$ has at most $3$ edges, or all edges of $F$ lie inside a
+$4$-set.
+\end{lemma}
+\begin{proof}
+If every colour class has at most one edge, $F$ has at most $3$ edges. If only one colour occurs, $F$ is a matching and has
+at most $\lfloor u/2\rfloor\le 3$ edges. Otherwise some class, say colour $1$, has two disjoint edges $e,f$, and some other
+colour occurs. All edges of other colours lie inside $e\cup f$, as in Case~1 above. A third colour-$1$ edge $g$ would be
+disjoint from $e$ and $f$ (colour classes are matchings), hence from $e\cup f$. It would then miss the edges of other
+colours, a contradiction. So all edges lie in $e\cup f$.
+\end{proof}
+
+\begin{lemma}\label{lem:odd}
+If $u$ is odd, then $\alpha\ge 1$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:alpha0} it suffices to rule out $\alpha=0$. Suppose $\alpha=0$ and $u$ is odd. By Lemma~\ref{lem:P},
+$|\Col(x)|\ge t+2$ for every $x\in U$. Since $|\Col(x)|\le 3t$, we have $t\ge 1$. By~\ref{f:b}, $t\le u-3$, and
+by~\eqref{eq:sum}, $\sum_i S_i\ge u(t+2)$.
+
+\smallskip\noindent\emph{Case $t\ge 3$.} Then $|\Col(x)|\ge 5$ for all $x$, so~\ref{S4} never holds. Every $i$ satisfies
+\ref{S1}, \ref{S2} or \ref{S3}.
+\begin{itemize}
+\item $u\ge 11$: then $S_i\le u+2$ for all $i$, so $u(t+2)\le t(u+2)$, i.e.\ $u\le t$. Contradiction.
+\item $u=9$, so $3\le t\le 6$: $S_i\le 11$ unless~\ref{S2} holds, in which case $S_i\le 12$. If $n$ indices satisfy~\ref{S2},
+then $9(t+2)\le 11t+n$, so $n\ge 18-2t$, which exceeds $t$ for $t\le 5$. For $t=6$, all six indices satisfy~\ref{S2}. Each
+$x$ has $|\Col(x)|\ge 8$ and receives at most $3$ colours from each $M_i$ with $x\in Q_i$ and none from the others, so $x$
+lies in at least $3$ of the sets $Q_i$. But $\sum_i|Q_i|=24<27$.
+\item $u=7$, $t=3$: $S_i\le 9$ unless~\ref{S2}. Then $35\le 27+3n$ forces $n=3$. Each $x$ has $|\Col(x)|\ge 5$, so lies in at
+least two of the $Q_i$, giving $14\le\sum_i|Q_i|=12$. Contradiction.
+\item $u=7$, $t=4$: treated below.
+\end{itemize}
+($u\le 5$ is impossible here since $t\le u-3$.)
+
+\smallskip\noindent\emph{Case $t=1$.} Then $\Col(x)=M_1$ for every $x$, so $S_1=3u\le\max(12,u+4)$, giving $u\le 4$. But
+$u\ge t+3=4$ and $u$ is odd. Contradiction.
+
+\smallskip\noindent\emph{Case $t=2$.} Then $4u\le S_1+S_2\le 2\max(12,u+4)$, so $u\le 6$. Since $u\ge 5$ is odd, $u=5$.
+
+\smallskip\noindent\emph{The remaining cases $(u,t)\in\{(5,2),(7,4)\}$.} Here $t+2=u-1$. Since $x$ lies in only $u-1$
+pairs, Lemma~\ref{lem:P} forces every pair of $U$ to be coloured, with the $u-1$ pairs at each point receiving distinct
+colours. So each $F_i$ is properly coloured, and the $F_i$ partition the edges of $K_u$: $\sum_i|E(F_i)|=\binom u2$. By
+Lemma~\ref{lem:proper}, each $F_i$ has at most $3$ edges or lies inside a $4$-set (and then has at most $6$ edges).
+\begin{itemize}
+\item $(u,t)=(5,2)$: $|E(F_1)|+|E(F_2)|=10>3+6$, so both lie in $4$-sets. But two $4$-subsets of a $5$-set cover only
+$6+6-3=9$ pairs.
+\item $(u,t)=(7,4)$: $21\le 6n+3(4-n)$, where $n$ is the number of $F_i$ with at least $4$ edges, all of which lie in
+$4$-sets $Q_i$. So $n\ge 3$.
+If $n=3$, these three have at least $18$ edges in total, so each is the complete graph on its $Q_i$, and they are
+edge-disjoint. Two edge-disjoint copies of $K_4$ share at most one vertex, so $Q_1\cup Q_2=U$. Then $Q_3$ meets each of
+$Q_1,Q_2$ in at most one vertex, so $|Q_3|\le 2$. Contradiction.
+If $n=4$, the four $4$-sets $Q_i$ cover all $21$ pairs of $U$. Each point lies in at least two of them, since one $4$-set
+covers only $3$ of its $6$ pairs. As $\sum|Q_i|=16<21$, some point $x$ lies in exactly two, say $Q_1$ and $Q_2$. Then
+$Q_1\cap Q_2=\{x\}$, and the $9$ pairs between $Q_1\setminus\{x\}$ and $Q_2\setminus\{x\}$ must be covered by $Q_3$ and $Q_4$.
+Each covers at most $2\cdot 2=4$ of them. Contradiction.\qedhere
+\end{itemize}
+\end{proof}
+
+Lemmas~\ref{lem:alpha0} and~\ref{lem:odd} give~\eqref{eq:goal}, which proves Theorem~\ref{thm:main}. \qed
+
+\begin{remark}\label{rem:sharp}
+Theorem~\ref{thm:main} is sharp~\cite{Siv26}. For odd $n$, take edges $E_1,\dots,E_n$ and for each pair $i<j$ a vertex
+$v_{ij}$ lying in exactly $E_i$ and $E_j$. This gives an $(n-1)$-uniform intersecting hypergraph with $\Delta=2$, and
+$\tau=(n+1)/2$ (a cover is an edge cover of $K_n$), so $4\tau=q+r+3$. In this example $t=0$ and $u=n$ is odd, so the
+distinction between even and odd $u$ in~\eqref{eq:goal} is essential.
+\end{remark}
+
+\begin{remark}
+The parity assumption in Lemma~\ref{lem:odd} cannot be dropped. For even $u$, colourings satisfying~\ref{f:d} and
+Lemma~\ref{lem:P} with $\alpha=0$ do exist, for example with $(u,t)=(4,1)$ and $(6,3)$, as an exhaustive search confirms.
+For even $u$, however, \eqref{eq:goal} only asks for $\alpha\ge 0$, which Lemma~\ref{lem:alpha0} provides.
+\end{remark}
+
+\section{Constructions: proof of Theorem~\ref{thm:upper}}
+
+\noindent\textbf{$g(6)\le 17$.} The following $17$ six-element subsets of $\{0,\dots,24\}$ form an intersecting family with
+cover number $6$:
+\begin{center}\footnotesize
+\begin{tabular}{llll}
+$\{8,11,16,19,21,24\}$ & $\{1,4,7,11,12,13\}$ & $\{6,13,15,19,20,23\}$ & $\{0,2,11,12,15,20\}$\\
+$\{5,10,12,16,17,19\}$ & $\{4,8,9,10,14,15\}$ & $\{2,3,4,18,19,22\}$ & $\{2,7,8,10,13,22\}$\\
+$\{0,9,13,14,16,18\}$ & $\{0,1,3,6,8,10\}$ & $\{6,9,11,12,14,22\}$ & $\{1,2,14,17,23,24\}$\\
+$\{0,4,5,6,7,24\}$ & $\{1,5,15,16,21,22\}$ & $\{3,7,9,17,20,21\}$ & $\{5,8,11,17,18,23\}$\\
+$\{10,12,18,21,23,24\}$ &  &  & \\
+\end{tabular}
+\end{center}
+
+\noindent\textbf{$g(7)\le 23$.} The following $23$ seven-element subsets of $\{0,\dots,35\}$ form an intersecting family
+with cover number $7$:
+\begin{center}\footnotesize
+\begin{tabular}{llll}
+$\{5,10,12,13,16,18,31\}$ & $\{8,9,11,12,14,23,29\}$ & $\{3,7,14,24,31,33,34\}$ & $\{7,16,21,23,27,30,32\}$\\
+$\{5,6,17,18,23,27,31\}$ & $\{9,13,21,23,28,33,35\}$ & $\{5,8,20,21,24,25,35\}$ & $\{6,7,11,13,15,22,25\}$\\
+$\{2,15,18,21,24,28,29\}$ & $\{3,12,19,20,22,27,28\}$ & $\{3,8,9,16,17,25,29\}$ & $\{2,4,11,12,17,21,34\}$\\
+$\{0,7,8,26,28,31,34\}$ & $\{7,9,10,17,20,29,35\}$ & $\{4,11,16,18,20,26,33\}$ & $\{4,13,19,27,29,31,35\}$\\
+$\{2,6,8,10,19,30,33\}$ & $\{3,10,11,18,26,32,35\}$ & $\{1,4,10,14,23,25,28\}$ & $\{1,5,22,29,32,33,34\}$\\
+$\{0,3,4,5,9,15,30\}$ & $\{0,1,6,12,16,24,35\}$ & $\{0,2,13,14,17,20,32\}$ &
+\end{tabular}
+\end{center}
+
+\noindent Uniformity and the intersecting property are immediate to check. That the cover number is $r$ means no
+$(r-1)$-set of points meets every edge; points outside the ground set are irrelevant. We verified this in three independent
+ways: exhaustive enumeration of all $(r-1)$-subsets of the ground set; an exact branch-and-bound computation of $\tau$;
+and in Lean, where the condition is reduced to a branching search whose completeness is proved formally and which is then
+evaluated by the Lean kernel (\texttt{decide +kernel}).
+
+The $17$-edge family uses only $25$ points and does not come from $\mathrm{PG}(2,5)$, where the best family of lines has
+$18$ edges~\cite{Bar21}. Both families were found by simulated annealing.
+% TODO: say something about structure (automorphism group?) if anything nice is found.
+
+\section{Formal verification}\label{sec:verification}
+All results are formalised in Lean~4 (v4.33.1) with Mathlib, in files compatible with the \texttt{formal-conjectures}
+repository~\cite{FC}, which defines
+\begin{verbatim}
+def IsErdosLovaszFamily (n : Nat) (F : Finset (Finset Nat)) : Prop :=
+  (forall A in F, A.card = n) /\
+  (forall A in F, forall B in F, (A inter B).Nonempty) /\
+    forall S : Finset Nat, S.card <= n - 1 -> exists A in F, Disjoint S A
+noncomputable def f (n : Nat) : Nat :=
+  sInf {m | exists F, IsErdosLovaszFamily n F /\ F.card = m}
+\end{verbatim}
+(rendered here in ASCII)
+{\raggedright
+\begin{itemize}
+\item \texttt{Erdos21\_three\_r.lean} (about 2000 lines): \texttt{f\_ge' (r) : 3 * r - 3 <= f r}, following the proof of
+Section~3 exactly. It also derives the repository's statement
+\texttt{erdos\_21.variants.lower} (stated there but not yet proved) and
+the lower half of \texttt{erdos\_21.variants.three\_n}.
+\item \texttt{Erdos21\_f6\_le.lean}, \texttt{Erdos21\_f7\_le.lean}: \texttt{f 6 <= 17} and \texttt{f 7 <= 23}.
+\item \texttt{Erdos21\_f6\_ge.lean}, \texttt{Erdos21\_f7\_ge.lean}: independent elementary proofs of $g(6)\ge 15$ and
+$g(7)\ge 18$, based on the rigidity of the dual of $K_7$ and predating Theorem~\ref{thm:main}.
+\end{itemize}
+\par}
+Before formalisation, Lemma~\ref{lem:struct} was checked by exhaustive computer search over all admissible colourings with
+$u\le 7$, and the non-existence of colourings in the residual cases $(u,t)\in\{(5,2),(7,3),(7,4)\}$ was checked by two
+independent programs.
+The Lean files, proof notes, families and search programs are available at
+\url{https://github.com/RedBeansNotRice/erdos-lovasz-3r-3}.
+
+\section{Concluding remarks}
+\begin{itemize}
+\item Since Theorem~\ref{thm:main} is sharp, improving $3r-3$ for every $r$ requires going beyond the residual estimate,
+for instance by exploiting the structure of the peeled vertices of degree at least $4$.
+\item The smallest open cases are $g(6)\in\{15,16,17\}$ and $18\le g(7)\le 23$. Our searches found no $7$-uniform family
+with $22$ edges, which is weak evidence that $g(7)=23$.
+\item Is $g(r)\le 3r+O(1)$? The values $g(3),g(4),g(5),g(6)\le 6,9,13,17$ fit $3r-3$, $3r-3$, $3r-2$, $3r-1$.
+\end{itemize}
+
+\subsection*{Acknowledgements}
+% TODO: adjust wording to taste; journals increasingly require disclosure of AI use.
+The proofs in this paper were found, and formalised in Lean, with substantial assistance from Anthropic's Claude (an AI
+model). The author checked and directed the work and takes responsibility for its correctness.
+
+\begin{thebibliography}{99}
+\bibitem{Bar21} J. Bar\'at, Intersecting and 2-intersecting hypergraphs with maximal covering number: the Erd\H{o}s--Lov\'asz
+theme revisited, \emph{J. Combin. Des.} \textbf{29} (2021), no.~3, 193--209.
+\bibitem{Bloom} T. F. Bloom, Erd\H{o}s Problem \#21, \url{https://www.erdosproblems.com/21}.
+\bibitem{EL75} P. Erd\H{o}s and L. Lov\'asz, Problems and results on 3-chromatic hypergraphs and some related questions,
+in \emph{Infinite and Finite Sets}, Colloq. Math. Soc. J\'anos Bolyai \textbf{10}, North-Holland, 1975, 609--627.
+\bibitem{Erd81} P. Erd\H{o}s, On the combinatorial problems which I would most like to see solved, \emph{Combinatorica}
+\textbf{1} (1981), 25--42.
+\bibitem{FC} Google DeepMind, \texttt{formal-conjectures}, \url{https://github.com/google-deepmind/formal-conjectures}.
+\bibitem{Kahn94} J. Kahn, On a problem of Erd\H{o}s and Lov\'asz. II. $n(r)=O(r)$, \emph{J. Amer. Math. Soc.} \textbf{7}
+(1994), 125--143.
+\bibitem{Kahn96} J. Kahn, Asymptotically good list-colorings, \emph{J. Combin. Theory Ser. A} \textbf{73} (1996), 1--59.
+\bibitem{Siv26} V. Sivashankar, An improved lower bound for the Erd\H{o}s--Lov\'asz cover number problem,
+arXiv:2606.24878, 2026.
+\bibitem{Tri14} A. Tripathi, A note on uniform intersecting families with maximum transversal size, arXiv:1409.4610, 2014.
+\end{thebibliography}
+
+\end{document}
