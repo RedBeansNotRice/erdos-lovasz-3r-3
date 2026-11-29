@@ -14,7 +14,7 @@ So now 15 ≤ g(6) ≤ 17 and 18 ≤ g(7) ≤ 23.
 The main result answers the question at the end of §3 of Sivashankar's paper: his residual estimate
 4τ(J) ≤ q + r + 4, for r-uniform intersecting J with q edges and maximum degree at most 3, holds with +3 in place of +4.
 That constant is best possible. For large r, Sivashankar's asymptotic bound g(r) ≥ ((41 − √19)/12 − o(1))r ≈ 3.053r is
-stronger. 3r − 3 is the best bound proved for every r, and the best bound known for any specific value of r.
+stronger. 3r − 3 is the best bound proved for every r, and the best known lower bound for each r ≥ 6 (for r ≤ 5 the exact values are known).
 
 As a by-product, the Lean file also proves `erdos_21.variants.lower` (8n/3 − 3 ≤ f(n), Erdős–Lovász 1975) from the
 [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) repository. That statement is listed there but has no proof yet.

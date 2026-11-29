@@ -27,8 +27,8 @@ Erd\H{o}s and Lov\'asz proved $g(r)\ge \tfrac{8}{3}r-3$, and Sivashankar recentl
 together with the asymptotic bound $g(r)\ge \bigl(\tfrac{41-\sqrt{19}}{12}-o(1)\bigr)r$.
 Sivashankar's bound for every $r$ rests on the residual estimate $4\tau(J)\le q+r+4$ for $r$-uniform intersecting
 hypergraphs $J$ with $q$ edges and maximum degree at most $3$. He asked whether the constant $4$ can be replaced by $3$, which
-would be best possible. We show that it can. Consequently $g(r)\ge 3r-3$ for every $r$, which is the best explicit lower bound
-for every fixed $r$ and gives $g(6)\ge 15$ and $g(7)\ge 18$. We also give explicit constructions showing $g(6)\le 17$
+would be best possible. We show that it can. Consequently $g(r)\ge 3r-3$ for every $r$, which is the best known lower bound
+for every $r\ge 6$ and gives $g(6)\ge 15$ and $g(7)\ge 18$. We also give explicit constructions showing $g(6)\le 17$
 and $g(7)\le 23$. All results have been verified in the Lean~4 proof assistant.
 \end{abstract}
 \maketitle
@@ -43,6 +43,8 @@ The problem is Erd\H{o}s Problem~\#21 in Bloom's collection~\cite{Bloom}. Erd\H{
 could not even decide whether $g(r)<3r$, and it has been speculated that $g(r)=3r+O(1)$~\cite{Kahn94}.
 
 For small $r$, $g(3)=6$ and $g(4)=9$ (Tripathi~\cite{Tri14}) and $g(5)=13$ (Bar\'at~\cite{Bar21}).
+A related vertex-constrained version of the problem was introduced by Alon, Bucić, Christoph and Krivelevich and
+studied across its full range by Bucić, Jain and Sivashankar~\cite{BJS}.
 Sivashankar~\cite{Siv26} recently improved the lower bound for the first time in five decades:
 \begin{equation}\label{eq:siv}
 g(r)\ge 3r-4 \ \text{ for every } r, \qquad
@@ -67,8 +69,8 @@ $g(r)\ge 3r-3$ for every $r\ge 1$. In particular $g(6)\ge 15$ and $g(7)\ge 18$.
 
 The constant in Theorem~\ref{thm:main} is best possible (Remark~\ref{rem:sharp}), so Corollary~\ref{cor:3r} is the limit of
 this method. It is tight for $r=3,4$. Corollary~\ref{cor:3r} does not improve the asymptotic constant in~\eqref{eq:siv}.
-However, the $o(1)$ there comes from Kahn's list-colouring theorem~\cite{Kahn96} and is not explicit, so $3r-3$ is the best
-lower bound we know of that has been proved for any specific value of $r$.
+However, the $o(1)$ there comes from Kahn's list-colouring theorem~\cite{Kahn96} and is not explicit, so for every $r\ge 6$ the bound $3r-3$ is the best lower bound known.
+(For $r\le 5$ the exact values are known.)
 
 On the constructive side we show:
 
@@ -377,7 +379,8 @@ Before formalisation, Lemma~\ref{lem:struct} was checked by exhaustive computer 
 $u\le 7$, and the non-existence of colourings in the residual cases $(u,t)\in\{(5,2),(7,3),(7,4)\}$ was checked by two
 independent programs.
 The Lean files, proof notes, families and search programs are available at
-\url{https://github.com/RedBeansNotRice/erdos-lovasz-3r-3}.
+\url{https://github.com/RedBeansNotRice/erdos-lovasz-3r-3} (commit \texttt{97e941a}); they build against
+\texttt{formal-conjectures} at commit \texttt{f606af1}.
 
 \section{Concluding remarks}
 \begin{itemize}
@@ -385,13 +388,14 @@ The Lean files, proof notes, families and search programs are available at
 for instance by exploiting the structure of the peeled vertices of degree at least $4$.
 \item The smallest open cases are $g(6)\in\{15,16,17\}$ and $18\le g(7)\le 23$. Our searches found no $7$-uniform family
 with $22$ edges, which is weak evidence that $g(7)=23$.
-\item Is $g(r)\le 3r+O(1)$? The values $g(3),g(4),g(5),g(6)\le 6,9,13,17$ fit $3r-3$, $3r-3$, $3r-2$, $3r-1$.
+\item Is $g(r)\le 3r+O(1)$? The known values $g(3)=6$, $g(4)=9$, $g(5)=13$ and the bound $g(6)\le 17$ are consistent
+with this: they equal $3r-3$, $3r-3$ and $3r-2$, and $g(6)$ is at most $3r-1$.
 \end{itemize}
 
 \subsection*{Acknowledgements}
-% TODO: adjust wording to taste; journals increasingly require disclosure of AI use.
 The proofs in this paper were found, and formalised in Lean, with substantial assistance from Anthropic's Claude (an AI
-model). The author checked and directed the work and takes responsibility for its correctness.
+model). The constructions in Theorem~\ref{thm:upper} were found by search programs written by the same model.
+The author checked and directed the work and takes responsibility for its correctness.
 
 \begin{thebibliography}{99}
 \bibitem{Bar21} J. Bar\'at, Intersecting and 2-intersecting hypergraphs with maximal covering number: the Erd\H{o}s--Lov\'asz
@@ -406,7 +410,9 @@ in \emph{Infinite and Finite Sets}, Colloq. Math. Soc. J\'anos Bolyai \textbf{10
 (1994), 125--143.
 \bibitem{Kahn96} J. Kahn, Asymptotically good list-colorings, \emph{J. Combin. Theory Ser. A} \textbf{73} (1996), 1--59.
 \bibitem{Siv26} V. Sivashankar, An improved lower bound for the Erd\H{o}s--Lov\'asz cover number problem,
-arXiv:2606.24878, 2026.
+arXiv:2606.24878v2, 2026.
+\bibitem{BJS} M. Bucić, V. Jain and V. Sivashankar, Intersecting hypergraphs with large cover number,
+\emph{Combin. Theory} \textbf{6} (2026), no.~3, Paper No.~1; arXiv:2503.14918.
 \bibitem{Tri14} A. Tripathi, A note on uniform intersecting families with maximum transversal size, arXiv:1409.4610, 2014.
 \end{thebibliography}
 
